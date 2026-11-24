@@ -18,9 +18,15 @@ class GameInitializer():
         player = self.create_player()
         ghosts = self.create_ghosts()
         pacgums = self.create_pacgums(player)
-        game_state = GameState(self.game_configs.lives,
-                                self.game_configs.timer)
-        return GameSession(self.maze, player, ghosts, pacgums, game_state)
+        game_state = GameState(self.game_configs.lives)
+        remaining_pacgums = 0
+        for i in range(len(pacgums)):
+            for j in range(len(pacgums[0])):
+                if pacgums[i][j]:
+                    remaining_pacgums += 1
+        timer = self.game_configs.levels[level].level_max_time
+        game_session = GameSession(self.maze, player, ghosts, pacgums, game_state, self.game_configs.points_per, timer, remaining_pacgums)
+
 
     def create_player(self):
         x = self.width // 2

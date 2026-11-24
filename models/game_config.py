@@ -9,7 +9,7 @@ class Level:
                                         perfect=False,
                                         entry_cell=(0, 0),
                                         exit_cell=(-1, -1),
-                                        seed=seed
+                                        seed=seed 
                                         )
         self.maze = mazegenerator.maze
 
@@ -34,6 +34,6 @@ class Config:
         self.seed = seed
         self.level_max_time = level_max_time
         self.timer = timer
-        self.levels = []
+        self.levels = [] 
         for level in self.level_array:
             self.levels.append(Level(level["width"], level["height"], self.seed))

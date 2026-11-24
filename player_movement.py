@@ -24,22 +24,22 @@ class PlayerMovement():
             return True
         return False
 
-    def can_move(self, direction: Direction):
+    def can_move(self, coordinates, direction: Direction):
         dx, dy = direction.value
         move_position = Position(
-            self.player.coordinates.x + dx,
-            self.player.coordinates.y + dy
+            coordinates.x + dx,
+            coordinates.y + dy
         )
         if (0 <= move_position.x < len(self.game_session.maze[0])) and\
             (0 <= move_position.y < len(self.game_session.maze)) and\
             self.game_session.maze[move_position.y][move_position.x] != 15 and\
-            not self.game_session.maze[self.player.coordinates.y][self.player.coordinates.x]\
+            not self.game_session.maze[coordinates.y][coordinates.x]\
                 & WALL_BIT[direction]:
             return True
         return False
 
     def move_player(self, direction: Direction):
-        if self.can_move(direction):
+        if self.can_move(self.player.coordinates, direction):
             dx, dy = direction.value
             self.player.direction = direction
             self.player.coordinates = Position(

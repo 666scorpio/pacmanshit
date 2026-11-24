@@ -6,7 +6,7 @@ class SessionState(Enum):
     PLAYING = 2
 
 class GameSession():
-    def __init__(self, maze, player, ghosts, pacgums, game_state, points_per):
+    def __init__(self, maze, player, ghosts, pacgums, game_state, points_per, timer, remaining_pacgums):
         self.maze = maze
         self.player = player
         self.ghosts = ghosts
@@ -14,3 +14,6 @@ class GameSession():
         self.game_state = game_state
         self.points_per = points_per
         self.state = SessionState(0)
+        self.level = 1
+        self.timer = timer
+        self.remaining_pacgums = remaining_pacgums

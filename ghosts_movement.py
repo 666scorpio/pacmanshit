@@ -4,9 +4,11 @@ from .models.game_types import GhostStatus
 from .models.game_types import Status
 from .models.game_types import PlayerPower
 from .models.game_types import GhostName
+from .models.game_types import Direction
 from time import monotonic
 from math import dist
 from copy import copy
+from .player_movement import WALL_BIT
 
 class GhostsMovement():
     def __init__(self, game_session):
@@ -69,19 +71,54 @@ class GhostsMovement():
         ghost.path = self.get_ghost_path(ghost)
         ghost.path_index = 1
 
-    def move_ghost(self, ghost):       
-        if ghost.player_previous_coordinates != self.player.coordinates:
-            ghost.player_previous_coordinates = Position(
-                self.player.coordinates.x,
-                self.player.coordinates.y)
-            ghost.path = self.get_ghost_path(ghost)
-            ghost.path_index = 1
-        if ghost.path_index >= len(ghost.path):
-            ghost.path = self.get_ghost_path(ghost)
-            ghost.path_index = 1
-        if len(ghost.path) < 2:
+    def can_step(self, coordinates, direction: Direction):
+        dx, dy = direction.value
+        move_position = Position(
+            coordinates.x + dx,
+            coordinates.y + dy
+        )
+        if (0 <= move_position.x < len(self.game_session.maze[0])) and\
+            (0 <= move_position.y < len(self.game_session.maze)) and\
+            self.game_session.maze[move_position.y][move_position.x] != 15 and\
+            not self.game_session.maze[coordinates.y][coordinates.x]\
+                & WALL_BIT[direction]:
+            return True
+        return False
+
+    def flee(self, ghost):
+        px, py = self.player.coordinates.x, self.player.coordinates.y
+        best = None
+        best_d = -1.0
+        for direction in Direction:
+            if not self.can_step(ghost.coordinates, direction):
+                continue
+            dx, dy = direction.value
+            nx = ghost.coordinates.x + dx
+            ny = ghost.coordinates.y + dy
+            d = dist((nx, ny), (px, py))
+            if d > best_d:
+                best_d = d
+                best = Position(nx, ny)
+        if best is not None:
+            ghost.coordinates = best
+
+    def move_ghost(self, ghost): 
+        if ghost.status == GhostStatus.EDIBLE:
+            self.flee(ghost)
             return
-        ghost.coordinates = Position(
-            ghost.path[ghost.path_index].x,
-            ghost.path[ghost.path_index].y)
-        ghost.path_index += 1
+        else:     
+            if ghost.player_previous_coordinates != self.player.coordinates:
+                ghost.player_previous_coordinates = Position(
+                    self.player.coordinates.x,
+                    self.player.coordinates.y)
+                ghost.path = self.get_ghost_path(ghost)
+                ghost.path_index = 1
+            if ghost.path_index >= len(ghost.path):
+                ghost.path = self.get_ghost_path(ghost)
+                ghost.path_index = 1
+            if len(ghost.path) < 2:
+                return
+            ghost.coordinates = Position(
+                ghost.path[ghost.path_index].x,
+                ghost.path[ghost.path_index].y)
+            ghost.path_index += 1

@@ -43,6 +43,7 @@ class Ghost:
         self.last_ghost_move = monotonic()
         self.player_previous_coordinates = None
         self.status = GhostStatus.NORMAL
+        self.respawn_until = 0.0
 
 class Player:
     def __init__(self, coordinates: Position) -> None:
@@ -58,9 +59,8 @@ class Player:
         self.coordinates.y += y
 
 class GameState:
-    def __init__(self, lives, timer) -> None:
+    def __init__(self, lives) -> None:
         self.score: int = 0
         self.lives: int = lives
         self.level: int = 1
-        self.timer: int = timer
         self.status: Status = Status.PLAYING
