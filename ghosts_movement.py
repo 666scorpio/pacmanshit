@@ -9,6 +9,7 @@ from time import monotonic
 from math import dist
 from copy import copy
 from .player_movement import WALL_BIT
+from collections import deque
 
 class GhostsMovement():
     def __init__(self, game_session):
@@ -25,7 +26,32 @@ class GhostsMovement():
         return False
     
     def get_shortest_path(self, start, goal):
-        pass
+        begin = (start.x, start.y)
+        target = (goal.x, goal.y)
+        parents = {begin: None}
+        quee = deque([begin])
+        while quee and target not in parents:
+            x, y = quee.popleft()
+            for direction in Direction:
+                if not self.can_step(Position(x, y), direction):
+                    continue
+                dx, dy = direction.value
+                nxt = (x + dx, y + dy)
+                if nxt not in parents:
+                    parents[nxt] = (x, y)
+                    quee.append(nxt)
+
+        if target in parents:
+            end = target
+        else:
+            end = min(parents, key=lambda c: dist(c, target))
+        path = []
+        node = end
+        while node is not None:
+            path.append(Position(*node))
+            node = parents[node]
+        path.reverse()
+        return path
 
     def get_ghost_path(self, ghost):
         #blinky is the red ghost

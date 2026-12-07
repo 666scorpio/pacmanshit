@@ -14,7 +14,7 @@ class PlayerMovement():
         self.game_session = game_session
         self.player = game_session.player
         self.player.last_move = monotonic()
-        self.player_move_interval = 0.02
+        self.player_move_interval = 0.15
 
     def ready_move_again(self):
         current_time = monotonic()

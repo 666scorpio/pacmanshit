@@ -17,10 +17,11 @@ class GameEngine():
         self.game_configs = game_configs
         self.game_initializer = GameInitializer(game_configs) 
         self.load_level(0)
+        self.paused_at = 0.0
 
     def load_level(self, index, previous_state=None):
-        self.game_session = self.game_initializer.init_game(index - 1)
-        self.game_session.level += 1
+        self.game_session = self.game_initializer.init_game(index)
+        self.game_session.game_state.level = index + 1
         if previous_state is not None:
             self.game_session.game_state.score = previous_state.score
             self.game_session.game_state.lives = previous_state.lives
@@ -31,31 +32,42 @@ class GameEngine():
         self.start_time = monotonic()
 
     def check_win_condition(self):
-        if self.game_session.remaining_pacgums == 0:
+        if self.game_session.remaining_pacgums > 0:
+            return
+        if self.game_session.game_state.level < len(self.game_configs.levels):
+            self.load_level(self.game_session.game_state.level, self.game_session.game_state)
+        else:
             self.game_session.game_state.status = Status.VICTORY
-            if self.game_session.level + 1 < len(self.game_configs.levels):
-                self.load_level(self.game_session.level + 1)
-            else:
-                self.game_session.game_state.status = Status.VICTORY
-        return
        
     def check_level_timer(self):
         if monotonic() >= self.start_time + self.game_session.timer:
-            if self.check_win_condition():
-                if self.game_session.level + 1 < len(self.game_configs.levels):
-                    self.load_level(self.game_session.level + 1)
-                else:
-                    self.game_session.game_state.status = Status.VICTORY
-            else:
-                self.game_session.game_state.status = Status.GAMEOVER
+            self.game_session.game_state.status = Status.GAMEOVER
+
+    def pause(self):
+        if self.game_session.game_state.status != Status.PLAYING:
+            return
+        self.game_session.game_state.status = Status.PAUSED
+        self.paused_at = monotonic()
+
+    def resume(self):
+        if self.game_session.game_state.status != Status.PAUSED:
+            return
+        time_paused = monotonic() - self.paused_at
+        self.player.last_move += time_paused
+        if self.edible_timer:
+            self.edible_timer += time_paused
+        for ghost in self.game_session.ghosts:
+            ghost.last_ghost_move += time_paused
+            if ghost.respawn_until:
+                ghost.respawn_until += time_paused
+        self.game_session.timer += time_paused
+        self.game_session.game_state.status = Status.PLAYING
 
     def lose_life(self):
-        if self.game_session.game_state.lives == 0:
-            return -1
-        self.game_session.game_state.lives -= 1
-        if self.game_session.game_state.lives == 0:
-            self.game_session.game_state.status = Status.GAMEOVER
-        return 1
+        state = self.game_session.game_state
+        state.lives = max(0, state.lives - 1)
+        if state.lives == 0:
+            state.status = Status.GAMEOVER
 
     def add_score(self, score):
         self.game_session.game_state.score += score
@@ -66,7 +78,7 @@ class GameEngine():
         self.edible_timer = monotonic() + 10.0
 
     def is_respawning(self, ghost):
-        return monotonic() < self.respawn_until
+        return monotonic() < ghost.respawn_until
 
     def check_edible_timer(self):
         if self.edible_timer and monotonic() >= self.edible_timer:
@@ -97,16 +109,15 @@ class GameEngine():
             self.lose_life()
             self.edible_timer = 0.0
             for g in self.game_session.ghosts:
-                if g.status == GhostStatus.EDIBLE:
-                    g.status = GhostStatus.NORMAL
-                    g.respawn_until = 0.0
+                g.status = GhostStatus.NORMAL
+                g.respawn_until = 0.0
             self.player.coordinates = copy(self.player.start_coordinates)
             for g in self.game_session.ghosts:
                 self.ghosts_movement.reset_ghost(g)
 
     def check_collisions(self):
         for ghost in self.game_session.ghosts:
-            if ghost.is_respawning:
+            if self.is_respawning(ghost):
                 continue
             if ghost.coordinates == self.player.coordinates:
                 self.handle_ghost_collision(ghost)
@@ -123,6 +134,7 @@ class GameEngine():
             if moved:
                 self.check_if_pacgum(self.player.coordinates)
                 self.check_collisions()
+                self.check_win_condition()
         for ghost in self.game_session.ghosts:
             if self.is_respawning(ghost):
                 continue

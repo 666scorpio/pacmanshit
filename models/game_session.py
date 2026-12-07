@@ -14,6 +14,5 @@ class GameSession():
         self.game_state = game_state
         self.points_per = points_per
         self.state = SessionState(0)
-        self.level = 1
         self.timer = timer
         self.remaining_pacgums = remaining_pacgums

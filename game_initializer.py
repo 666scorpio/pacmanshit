@@ -4,6 +4,7 @@ from .models.game_types import Position
 from .models.game_types import Ghost
 from .models.game_types import GameState
 from .models.game_types import GhostName
+from math import dist
 
 class GameInitializer():
     def __init__(self, game_configs):
@@ -24,21 +25,26 @@ class GameInitializer():
             for j in range(len(pacgums[0])):
                 if pacgums[i][j]:
                     remaining_pacgums += 1
-        timer = self.game_configs.levels[level].level_max_time
+        timer = self.game_configs.level_max_time
         game_session = GameSession(self.maze, player, ghosts, pacgums, game_state, self.game_configs.points_per, timer, remaining_pacgums)
+        return game_session
 
+    def nearest_open_cell(self, tx, ty, taken=()):
+        best = None
+        best_d = None
+        for y in range(self.height):
+            for x in range(self.width):
+                if self.maze[y][x] == 15 or (x, y) in taken:
+                    continue
+                d = dist((x, y), (tx, ty))
+                if best_d is None or d < best_d:
+                    best_d = d
+                    best = (x, y)
+        return best
 
     def create_player(self):
-        x = self.width // 2
-        y = self.height // 2
-        positions = [
-            (x, y), (x + 1, y), (x - 1, y),
-            (x, y - 1), (x, y + 1) 
-        ]
-        for px, py in positions:
-            if ((0 <= px < self.width and 0 <= py < self.height)
-                and self.maze[py][px] != 15):
-                return Player(Position(px, py))
+        x, y = self.nearest_open_cell(self.width // 2, self.height // 2)
+        return Player(Position(x, y))
 
     def create_ghosts(self):
         w = self.width
@@ -53,12 +59,18 @@ class GameInitializer():
 
     def create_pacgums(self, player):
         pacgums_positions = []
-        superpacgums_positions = [
+        corners = [
             (0, 0),
             (0, self.height - 1),
             (self.width - 1, 0),
             (self.width - 1, self.height - 1)
         ]
+        superpacgums_positions = []
+        taken = set()
+        for cx, cy in corners:
+            x, y = self.nearest_open_cell(cx, cy, taken)
+            taken.add((x, y))
+            superpacgums_positions.append((x, y))
         for y in range(self.height):
             for x in range(self.width):
                 if self.maze[y][x] == 15:
@@ -71,6 +83,6 @@ class GameInitializer():
                         for _ in range(self.height)]
         for position in pacgums_positions:
             pacgums_grid[position.y][position.x] = 1
-        for position in superpacgums_positions:
-            pacgums_grid[position.y][position.x] = 2
+        for x, y in superpacgums_positions:
+            pacgums_grid[y][x] = 2
         return pacgums_grid

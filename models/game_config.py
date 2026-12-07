@@ -23,7 +23,7 @@ class Config:
         points_per_ghost,
         seed,
         level_max_time,
-        timer
+        lives
     ):
         self.highscore_filename = highscore_filename
         self.level_array = level_array
@@ -33,7 +33,7 @@ class Config:
             "ghost": points_per_ghost}
         self.seed = seed
         self.level_max_time = level_max_time
-        self.timer = timer
+        self.lives = lives
         self.levels = [] 
         for level in self.level_array:
             self.levels.append(Level(level["width"], level["height"], self.seed))
