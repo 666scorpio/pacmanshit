@@ -1,5 +1,5 @@
-from .models.game_types import Direction
-from .models.game_types import Position
+from pacman.models.game_types import Direction
+from pacman.models.game_types import Position
 from time import monotonic
 
 WALL_BIT: dict[Direction, int] = {

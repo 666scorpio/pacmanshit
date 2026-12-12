@@ -1,14 +1,12 @@
-from .models.game_types import Ghost
-from .models.game_types import Position
-from .models.game_types import GhostStatus
-from .models.game_types import Status
-from .models.game_types import PlayerPower
-from .models.game_types import GhostName
-from .models.game_types import Direction
+from pacman.models.game_types import Ghost
+from pacman.models.game_types import Position
+from pacman.models.game_types import GhostStatus
+from pacman.models.game_types import GhostName
+from pacman.models.game_types import Direction
+from pacman.gameLogic.player_movement import WALL_BIT
 from time import monotonic
 from math import dist
 from copy import copy
-from .player_movement import WALL_BIT
 from collections import deque
 
 class GhostsMovement():

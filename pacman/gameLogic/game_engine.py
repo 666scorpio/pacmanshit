@@ -1,13 +1,10 @@
-from .game_initializer import GameInitializer
-from .models.game_types import Ghost
-from .models.game_types import Position
-from .models.game_types import GhostStatus
-from .models.game_types import Status
-from .models.game_types import PlayerPower
-from .models.game_types import GhostStatus
-from .models.game_types import Direction
-from .ghosts_movement import GhostsMovement
-from .player_movement import PlayerMovement
+from pacman.gameLogic.game_initializer import GameInitializer
+from pacman.models.game_types import Position
+from pacman.models.game_types import GhostStatus
+from pacman.models.game_types import Status
+from pacman.models.game_types import Direction
+from pacman.gameLogic.ghosts_movement import GhostsMovement
+from pacman.gameLogic.player_movement import PlayerMovement
 from copy import copy
 from time import monotonic
 RESPAWN_DELAY = 5.0
@@ -18,6 +15,8 @@ class GameEngine():
         self.game_initializer = GameInitializer(game_configs) 
         self.load_level(0)
         self.paused_at = 0.0
+        self.invincible = False
+        self.ghosts_frozen = False
 
     def load_level(self, index, previous_state=None):
         self.game_session = self.game_initializer.init_game(index)
@@ -31,6 +30,19 @@ class GameEngine():
         self.edible_timer = 0.0
         self.start_time = monotonic()
 
+    def skip_level(self):
+        """Cheat: immediately satisfy the current level's win condition."""
+        self.game_session.remaining_pacgums = 0
+        self.check_win_condition()
+
+    def add_life(self):
+        """Cheat: add one remaining life."""
+        self.game_session.game_state.lives += 1
+
+    def set_player_speed(self, faster):
+        """Cheat: change player movement interval."""
+        self.player_movement.player_move_interval = 0.08 if faster else 0.15
+
     def check_win_condition(self):
         if self.game_session.remaining_pacgums > 0:
             return
@@ -40,6 +52,8 @@ class GameEngine():
             self.game_session.game_state.status = Status.VICTORY
        
     def check_level_timer(self):
+        if self.invincible:
+            return
         if monotonic() >= self.start_time + self.game_session.timer:
             self.game_session.game_state.status = Status.GAMEOVER
 
@@ -65,6 +79,8 @@ class GameEngine():
 
     def lose_life(self):
         state = self.game_session.game_state
+        if self.invincible:
+            return
         state.lives = max(0, state.lives - 1)
         if state.lives == 0:
             state.status = Status.GAMEOVER
@@ -105,7 +121,7 @@ class GameEngine():
             ghost.status = GhostStatus.NORMAL
             self.ghosts_movement.reset_ghost(ghost)
             ghost.respawn_until = monotonic() + RESPAWN_DELAY
-        else:
+        elif not self.invincible:
             self.lose_life()
             self.edible_timer = 0.0
             for g in self.game_session.ghosts:
@@ -135,11 +151,12 @@ class GameEngine():
                 self.check_if_pacgum(self.player.coordinates)
                 self.check_collisions()
                 self.check_win_condition()
-        for ghost in self.game_session.ghosts:
-            if self.is_respawning(ghost):
-                continue
-            if self.ghosts_movement.can_ghost_move(ghost):
-                self.ghosts_movement.move_ghost(ghost)
+        if not self.ghosts_frozen:
+            for ghost in self.game_session.ghosts:
+                if self.is_respawning(ghost):
+                    continue
+                if self.ghosts_movement.can_ghost_move(ghost):
+                    self.ghosts_movement.move_ghost(ghost)
         for ghost in self.game_session.ghosts:
             if ghost.status == GhostStatus.EDIBLE:
                 self.check_edible_timer()

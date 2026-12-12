@@ -1,9 +1,9 @@
-from .models.game_session import GameSession
-from .models.game_types import Player
-from .models.game_types import Position
-from .models.game_types import Ghost
-from .models.game_types import GameState
-from .models.game_types import GhostName
+from pacman.models.game_session import GameSession
+from pacman.models.game_types import Player
+from pacman.models.game_types import Position
+from pacman.models.game_types import Ghost
+from pacman.models.game_types import GameState
+from pacman.models.game_types import GhostName
 from math import dist
 
 class GameInitializer():
