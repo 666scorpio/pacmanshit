@@ -62,7 +62,7 @@ class HighscoreStore:
         entries = self.load()
         entries.append({"name": name[:10], "score": score})
         entries.sort(key=lambda item: item["score"], reverse=True)
-        entries = entries[:10]
+        # entries = entries[:10]
         if not self.save(entries):
             raise OSError(f"Could not save scores to {self.path}")
         return entries

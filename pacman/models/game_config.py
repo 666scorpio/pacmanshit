@@ -4,7 +4,7 @@ import sys
 
 from mazegenerator import MazeGenerator
 
-DEFAULT_SIZE = 21
+DEFAULT_SIZE = 10
 
 
 class Level:
