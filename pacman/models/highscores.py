@@ -13,15 +13,14 @@ class HighscoreStore:
     """Load, validate, update, and save top-ten high scores."""
 
     def __init__(self, filename: str) -> None:
+        """Keep the validated score destination for this run."""
         self.path = Path(filename)
 
     def load(self) -> list[dict[str, Any]]:
         """Load valid entries from disk."""
-        if not self.path.exists():
-            return []
         try:
             data = json.loads(self.path.read_text(encoding="utf-8"))
-        except (OSError, UnicodeError, json.JSONDecodeError):
+        except (OSError, ValueError, RecursionError):
             return []
         if not isinstance(data, list):
             return []
@@ -57,7 +56,7 @@ class HighscoreStore:
 
     def add_score(self, name: str, score: int) -> list[dict[str, Any]]:
         """Add a validated score and persist the top ten."""
-        if not self.valid_name(name) or score < 0:
+        if (not self.valid_name(name) or type(score) is not int or score < 0):
             return self.load()
         entries = self.load()
         entries.append({"name": name[:10], "score": score})

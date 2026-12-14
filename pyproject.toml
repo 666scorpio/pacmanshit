@@ -11,15 +11,22 @@ dependencies = [
     "pygame>=2.6,<3",
 ]
 
+[project.scripts]
+pacman-42 = "pacman.cli:main"
+
 [project.optional-dependencies]
+release = ["pyinstaller==6.22.3"]
 dev = [
     "flake8>=7",
     "mypy>=1.10",
 ]
 
 [tool.setuptools.packages.find]
-include = ["pacman", "pacman.*", "mazegenerator"]
+include = ["pacman", "pacman.*"]
 namespaces = false
 
 [tool.setuptools.package-data]
 pacman = ["res/characters/*.png", "res/fonts/*.ttf", "res/themes/*.png"]
+
+[tool.setuptools.data-files]
+"share/pacman-42" = ["config.test.json", "PLAY.txt"]

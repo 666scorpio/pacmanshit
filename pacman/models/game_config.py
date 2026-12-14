@@ -1,8 +1,14 @@
 """Store validated settings and generated levels."""
 
 import sys
+from importlib import import_module
 
-from mazegenerator import MazeGenerator
+try:
+    MazeGenerator = import_module("mazegenerator").MazeGenerator
+except ModuleNotFoundError as error:
+    if error.name != "mazegenerator":
+        raise
+    from pacman.vendor.mazegenerator import MazeGenerator
 
 DEFAULT_SIZE = 10
 
@@ -14,14 +20,23 @@ class Level:
         """Generate the grid through the assigned package."""
         self.width = width
         self.height = height
-        generator = MazeGenerator(
-            size=(width, height),
-            perfect=False,
-            entry_cell=(0, 0),
-            exit_cell=(-1, -1),
-            seed=seed,
-        )
-        self.maze = generator.maze
+        try:
+            generator = MazeGenerator(
+                size=(width, height),
+                perfect=False,
+                entry_cell=(0, 0),
+                exit_cell=(-1, -1),
+                seed=seed,
+            )
+            maze = generator.maze
+            if (len(maze) != height or any(len(row) != width for row in maze)
+                    or any(type(cell) is not int or not 0 <= cell <= 15
+                           for row in maze for cell in row)):
+                raise ValueError("Invalid maze dimensions or wall values")
+            self.maze: list[list[int]] = maze
+        except (RuntimeError, ValueError, LookupError, TypeError,
+                AttributeError, OSError) as error:
+            raise ValueError(f"Maze generation failed: {error}") from error
 
 
 class Config:
@@ -38,7 +53,7 @@ class Config:
         level_max_time: int,
         lives: int,
     ) -> None:
-        """Retry only the maze that exceeded the generator's limits."""
+        """Store validated settings until the next game starts."""
         self.highscore_filename = highscore_filename
         self.level_array = level_array.copy()
         self.points_per = {
@@ -50,14 +65,16 @@ class Config:
         self.level_max_time = level_max_time
         self.lives = lives
         self.levels: list[Level] = []
+
+    def generate_levels(self) -> None:
+        """Keep level one reproducible and randomize later levels per run."""
+        self.levels.clear()
         for index, size in enumerate(self.level_array):
+            level_seed = self.seed if index == 0 else 0
             try:
-                level = Level(size["width"], size["height"], self.seed)
-            except (RecursionError, ValueError, IndexError) as error:
+                level = Level(size["width"], size["height"], level_seed)
+            except ValueError as error:
                 print(f"levels[{index}]: {error}. Using default dimensions.",
                       file=sys.stderr)
-                level = Level(DEFAULT_SIZE, DEFAULT_SIZE, self.seed)
-                self.level_array[index] = {
-                    "width": DEFAULT_SIZE, "height": DEFAULT_SIZE,
-                }
+                level = Level(DEFAULT_SIZE, DEFAULT_SIZE, level_seed)
             self.levels.append(level)

@@ -1,0 +1,15 @@
+Pacman for Linux
+Extract the whole archive into a writable directory. From there run ./Pacman
+(use chmod +x Pacman if the executable bit was lost). Keep config.json beside
+the executable. To choose another file run ./Pacman path/to/settings.json.
+
+Select an action with Up/Down and Enter or click it. Move with arrows or WASD.
+Clear the dots before time expires. Large dots let you eat ghosts for 10 seconds.
+P or Escape pauses and resumes. Type your name and press Enter after a run.
+
+Enable Cheat Mode before starting for immunity and unlimited time.
+G freezes ghosts, X toggles speed, N skips a level and L adds a life.
+
+Edit config.json before launch to change lives, level_max_time in seconds,
+level sizes, first seed, point values and highscore_filename. Relative score
+paths are resolved from the launch directory. Lines starting with # are comments.

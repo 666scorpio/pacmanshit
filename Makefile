@@ -4,7 +4,7 @@ CONFIG ?= config.test.json
 .PHONY: install run debug clean lint lint-strict
 
 install:
-	$(PYTHON) -m pip install ".[dev]"
+	$(PYTHON) -m pip install -e ".[dev]"
 
 run:
 	$(PYTHON) pac-man.py $(CONFIG)
@@ -24,3 +24,7 @@ lint:
 lint-strict:
 	flake8 .
 	mypy . --strict
+
+.PHONY: package
+package:
+	PYTHON="$(PYTHON)" ./package.sh
