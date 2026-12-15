@@ -1,14 +1,8 @@
 """Store validated settings and generated levels."""
 
 import sys
-from importlib import import_module
 
-try:
-    MazeGenerator = import_module("mazegenerator").MazeGenerator
-except ModuleNotFoundError as error:
-    if error.name != "mazegenerator":
-        raise
-    from pacman.vendor.mazegenerator import MazeGenerator
+from mazegenerator import MazeGenerator
 
 DEFAULT_SIZE = 10
 

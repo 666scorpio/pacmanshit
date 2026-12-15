@@ -5,7 +5,6 @@ from typing import Any
 
 import pygame as pg
 
-from pacman.ui import raster
 from pacman.gameLogic.game_engine import GameEngine
 from pacman.models.game_types import Direction, Ghost, GhostName, GhostStatus
 
@@ -30,7 +29,7 @@ class GameDisplayer:
         self.cx = self.window.get_width() // 2
         self.area = pg.Rect(20, 20, 976, 680)
         art = pg.image.load(RES / "themes/background.png").convert()
-        self.background = raster.sample(art, self.window.get_size()).convert()
+        self.background = pg.transform.smoothscale(art, self.window.get_size())
         self.shade = pg.Surface(self.window.get_size(), pg.SRCALPHA)
         self.shade.fill((8, 4, 17, 175))
         self.fonts = {size: pg.font.Font(None, size)
@@ -57,8 +56,8 @@ class GameDisplayer:
 
     def panel(self, rect: pg.Rect) -> None:
         """Draw a dark panel with a fine violet edge."""
-        raster.rect(self.window, INK, rect, border_radius=16)
-        raster.rect(self.window, "#69498a", rect, 2, border_radius=16)
+        pg.draw.rect(self.window, INK, rect, border_radius=16)
+        pg.draw.rect(self.window, "#69498a", rect, 2, border_radius=16)
 
     def buttons(self, labels: list[str], selected: int) -> None:
         """Highlight the mouse or keyboard selection."""
@@ -67,13 +66,13 @@ class GameDisplayer:
             active = selected == index
             fill = "#482151" if active else "#1e132e"
             color = AMBER if active else CREAM
-            raster.rect(self.window, fill, rect, border_radius=12)
-            raster.rect(self.window, AMBER if active else "#8759aa",
-                        rect, 2, border_radius=12)
+            pg.draw.rect(self.window, fill, rect, border_radius=12)
+            pg.draw.rect(self.window, AMBER if active else "#8759aa",
+                         rect, 2, border_radius=12)
             self.text(label, *rect.center, 36, color)
             if active:
                 for x in (rect.left + 24, rect.right - 24):
-                    raster.circle(self.window, AMBER, (x, rect.centery), 4)
+                    pg.draw.circle(self.window, AMBER, (x, rect.centery), 4)
 
     def button_rect(self, index: int, count: int) -> pg.Rect:
         """Share the exact button bounds with mouse handling."""
@@ -133,7 +132,7 @@ class GameDisplayer:
         self.text(f"Final score   {score}", self.cx, 288, 48, AMBER)
         self.text("YOUR NAME", self.cx, 368, 24, LILAC)
         field = pg.Rect(self.cx - 175, 397, 350, 62)
-        raster.rect(self.window, LILAC, field, 2, border_radius=8)
+        pg.draw.rect(self.window, LILAC, field, 2, border_radius=8)
         self.text(name + "|", *field.center, 36)
         self.text("Up to 10 letters, digits or spaces", self.cx, 488, 24)
         self.text(error or "Press Enter to submit", self.cx, 542, 30, AMBER)
@@ -152,10 +151,17 @@ class GameDisplayer:
             self.cell = size
             for name, sprite in self.originals.items():
                 bounds = sprite.get_rect().fit(pg.Rect(0, 0, size, size))
-                mirror = name.startswith(("orange", "purple"))
-                right = raster.sample(sprite, bounds.size, mirror)
-                for direction, image in raster.orientations(right).items():
-                    self.sprites[name, direction] = image
+                right = pg.transform.smoothscale(sprite, bounds.size)
+                # Orange and purple ghosts face left in the original art.
+                if name.startswith(("orange", "purple")):
+                    right = pg.transform.flip(right, True, False)
+                self.sprites[name, Direction.RIGHT] = right
+                self.sprites[name, Direction.LEFT] = pg.transform.flip(
+                    right, True, False)
+                self.sprites[name, Direction.UP] = pg.transform.rotate(
+                    right, 90)
+                self.sprites[name, Direction.DOWN] = pg.transform.rotate(
+                    right, -90)
         self.ghost_moves.clear()
         self.maze = maze
         self.board = pg.Surface((columns * size + 1, rows * size + 1))
@@ -165,7 +171,7 @@ class GameDisplayer:
             for x, walls in enumerate(row):
                 tile = pg.Rect(x * size, y * size, size, size)
                 if walls == 15:
-                    raster.rect(self.board, "#412359", tile)
+                    pg.draw.rect(self.board, "#412359", tile)
                     continue
                 edges = [(1, tile.topleft, tile.topright),
                          (2, tile.topright, tile.bottomright),
@@ -173,8 +179,8 @@ class GameDisplayer:
                          (8, tile.topleft, tile.bottomleft)]
                 for bit, start, end in edges:
                     if walls & bit:
-                        raster.line(self.board, "#9968d6", start, end,
-                                    max(1, size // 12))
+                        pg.draw.line(self.board, "#9968d6", start, end,
+                                     max(1, size // 12))
 
     def center(self, x: int, y: int) -> tuple[int, int]:
         """Translate a maze column and row into a screen center."""
@@ -211,11 +217,11 @@ class GameDisplayer:
         for y, row in enumerate(session.pacgums):
             for x, dot in enumerate(row):
                 if dot == 1:
-                    raster.circle(self.window, CREAM, self.center(x, y),
-                                  max(1, self.cell // 12))
+                    pg.draw.circle(self.window, CREAM, self.center(x, y),
+                                   max(1, self.cell // 12))
                 elif dot == 2:
-                    raster.circle(self.window, AMBER, self.center(x, y),
-                                  max(2, self.cell // 4))
+                    pg.draw.circle(self.window, AMBER, self.center(x, y),
+                                   max(2, self.cell // 4))
         for ghost in session.ghosts:
             if now < ghost.respawn_until:
                 continue

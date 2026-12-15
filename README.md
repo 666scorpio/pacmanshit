@@ -1,4 +1,4 @@
-*This project has been created as part of the 42 curriculum by aminel-h, marshall.*
+*This project has been created as part of the 42 curriculum by aminel-h, aelhaoui.*
 
 # Pacman
 
@@ -19,34 +19,27 @@ caches board and sprite images until the maze or cell size changes.
 
 ### Project layout
 
-- `pac-man.py` launches the application.
+- `main.py` launches the application.
 - `pacman/ui/` handles input, screens and rendering.
 - `pacman/gameLogic/` manages levels, movement and collisions.
 - `pacman/models/` holds game data, configuration parsing and score storage.
 - `pacman/res/` contains fonts, sprites and backgrounds.
-- `pacman/vendor/mazegenerator/` holds the unchanged fallback package.
 
 ## Instructions
 
-Use Python 3.10 or newer. On Linux, create an environment outside the
-source tree so the mandatory whole-tree lint checks only see project code.
-
-```sh
-python3 -m venv ../pacman-env
-. ../pacman-env/bin/activate
-```
-
-Install dependencies in editable mode:
+Install [uv](https://docs.astral.sh/uv/) and Make. From the project root run
 
 ```sh
 make install
+make run
 ```
 
-Run the game:
+`make install` runs `uv sync --locked` to create or update `.venv` using
+`uv.lock`. The project requires Python 3.10 or newer. The default dev group
+includes Flake8 and mypy. No manual activation is needed.
 
-```sh
-python3 pac-man.py config.test.json
-```
+To use another configuration, run `make run CONFIG=custom.json` or
+`uv run --locked python main.py custom.json`.
 
 The configuration file is JSON. Lines beginning with `#` are comments.
 Supported keys are `highscore_filename`, `levels`, `lives`,
@@ -54,23 +47,19 @@ Supported keys are `highscore_filename`, `levels`, `lives`,
 and `level_max_time`. Missing or invalid values use safe defaults.
 
 Use `make debug` for pdb and `make lint` for Flake8 and mypy.
-The installed command is `pacman-42 config.test.json`. A wheel installs
-the example and PLAY.txt in the environment's share/pacman-42 directory.
 
 ### Linux release for itch.io
 
 Install the system zip utility, then run from the repository root:
 
 ```sh
-python3 -m pip install -e '.[release]'
 make package
 ```
 
-The root [packaging script](package.sh) builds a native Linux ZIP under
+The root [packaging script](package.sh) uses the uv release group and builds a native Linux ZIP under
 `dist/` for the current CPU. Extract it into a writable directory and run
-`./Pacman`. Keep config.json and [PLAY.txt](PLAY.txt) with the executable.
-The binary defaults to the adjacent config. The source launcher requires
-exactly one JSON path. For the defense, upload the ZIP as a free restricted
+`./Pacman config.json`. Keep config.json and [PLAY.txt](PLAY.txt) with the executable.
+Both launchers require one JSON path. For the defense, upload the ZIP as a free restricted
 Linux download on itch.io and verify access from the reviewer's account.
 
 ### Controls
@@ -135,8 +124,11 @@ At least one character must be a letter or digit.
 At each start, Config.generate_levels calls the assigned A-Maze-ing
 MazeGenerator with (width, height), perfect=False and opposite entry and
 exit corners. Level one gets the configured positive seed. Subsequent
-levels use zero, which requests fresh randomness in the assigned 2.0.2
-package. An installed mazegenerator takes priority over the bundled copy.
+levels use zero, which requests fresh randomness in the assigned 2.1.0
+package. uv installs the assigned wheel from `pacman/res/` through
+`[tool.uv.sources]`. To replace it, update the version and wheel path in
+`pyproject.toml`, update the wheel exception in `.gitignore`, then run
+`uv lock` and `make install`. Commit the wheel and lockfile together.
 The loader checks dimensions and wall values before use.
 
 ## Implementation
@@ -160,7 +152,7 @@ decisions, observed risks and acceptance checks for peer review.
 
 - Pygame: https://www.pygame.org/docs/
 - Python JSON documentation: https://docs.python.org/3/library/json.html
-- A-Maze-ing maze package: included locally in `pacman/vendor/mazegenerator/`
+- A-Maze-ing maze package: installed from the assigned wheel
 - Graphical and font assets: project resource directory
 - AI assistance was used to inspect the existing engine and implement the
   Pygame UI, configuration handling, and highscore persistence. AI also helped audit the subject, annotate the

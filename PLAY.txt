@@ -1,5 +1,5 @@
 Pacman for Linux
-Extract the whole archive into a writable directory. From there run ./Pacman
+Extract the whole archive into a writable directory. From there run ./Pacman config.json
 (use chmod +x Pacman if the executable bit was lost). Keep config.json beside
 the executable. To choose another file run ./Pacman path/to/settings.json.
 

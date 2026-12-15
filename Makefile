@@ -1,30 +1,30 @@
-PYTHON ?= python3
+RUN = uv run --locked
 CONFIG ?= config.test.json
 
 .PHONY: install run debug clean lint lint-strict
 
 install:
-	$(PYTHON) -m pip install -e ".[dev]"
+	uv sync --locked
 
 run:
-	$(PYTHON) pac-man.py $(CONFIG)
+	$(RUN) python main.py $(CONFIG)
 
 debug:
-	$(PYTHON) -m pdb pac-man.py $(CONFIG)
+	$(RUN) python -m pdb main.py $(CONFIG)
 
 clean:
-	find . -type d -name __pycache__ -prune -exec rm -rf {} +
+	find . -path ./.venv -prune -o -type d -name __pycache__ -prune -exec rm -rf {} +
 	rm -rf .mypy_cache
 
 lint:
-	flake8 .
-	mypy . --warn-return-any --warn-unused-ignores --ignore-missing-imports \
+	$(RUN) flake8 . --extend-exclude=.venv
+	$(RUN) mypy . --warn-return-any --warn-unused-ignores --ignore-missing-imports \
 		--disallow-untyped-defs --check-untyped-defs
 
 lint-strict:
-	flake8 .
-	mypy . --strict
+	$(RUN) flake8 . --extend-exclude=.venv
+	$(RUN) mypy . --strict
 
 .PHONY: package
 package:
-	PYTHON="$(PYTHON)" ./package.sh
+	./package.sh
