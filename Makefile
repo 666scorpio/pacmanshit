@@ -1,7 +1,7 @@
 RUN = uv run --locked
 CONFIG ?= config.test.json
 
-.PHONY: install run debug clean lint lint-strict
+.PHONY: install run debug clean lint lint-strict package
 
 install:
 	uv sync --locked
@@ -25,6 +25,5 @@ lint-strict:
 	$(RUN) flake8 . --extend-exclude=.venv
 	$(RUN) mypy . --strict
 
-.PHONY: package
 package:
 	./package.sh

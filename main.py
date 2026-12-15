@@ -27,6 +27,9 @@ def main() -> int:
     except (OSError, ValueError, pygame.error, RecursionError) as error:
         print(f"Game error: {error}", file=sys.stderr)
         return 1
+    except Exception as e:
+        print(f"Error occurred: {e}")
+        return 1
     finally:
         pygame.quit()
     return 0

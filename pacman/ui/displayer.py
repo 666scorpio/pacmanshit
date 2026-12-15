@@ -119,6 +119,8 @@ class GameDisplayer:
         if not entries:
             self.text("No scores yet", self.cx, 365, 36)
         for rank, entry in enumerate(entries, 1):
+            if rank == 11:
+                break
             y = 207 + rank * 34
             self.text(str(rank), 440, y, 30, AMBER)
             self.text(entry["name"], 640, y)
@@ -152,7 +154,6 @@ class GameDisplayer:
             for name, sprite in self.originals.items():
                 bounds = sprite.get_rect().fit(pg.Rect(0, 0, size, size))
                 right = pg.transform.smoothscale(sprite, bounds.size)
-                # Orange and purple ghosts face left in the original art.
                 if name.startswith(("orange", "purple")):
                     right = pg.transform.flip(right, True, False)
                 self.sprites[name, Direction.RIGHT] = right
