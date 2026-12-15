@@ -138,7 +138,7 @@ with an error message.
 
 ## General Software Architecture
 
-- [main.py](main.py) parses the configuration and starts Pygame.
+- [pac-man.py](pac-man.py) parses the configuration and starts Pygame.
 - [pacman/ui/](pacman/ui/) contains `GameMonitor`, which handles input and
   screen changes, and `GameDisplayer`, which renders the current session.
 - [pacman/gameLogic/](pacman/gameLogic/) contains the engine, level

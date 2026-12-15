@@ -21,7 +21,7 @@ Temporary test programs and score files were kept outside the submission.
 
 The December 14 rows describe the earlier build. The current release
 uses the installed wheel without a vendor fallback. Its source entry
-point is `pac-man.py`, which calls the same function as `main.py`.
+point is `pac-man.py` for both local runs and packaging.
 
 Results from a clean export of the staged files on Linux x86_64 with
 Python 3.13.13 and Pygame 2.6.1

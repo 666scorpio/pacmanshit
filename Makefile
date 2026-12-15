@@ -13,8 +13,7 @@ debug:
 	$(RUN) python -m pdb pac-man.py $(CONFIG)
 
 clean:
-	find . -path ./.venv -prune -o -type d -name __pycache__ -prune -exec rm -rf {} +
-	rm -rf .mypy_cache
+	rm -rf .mypy_cache __pycache__ pacman/__pycache__ pacman/*/__pycache__
 
 lint:
 	$(RUN) flake8 . --extend-exclude=.venv
