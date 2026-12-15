@@ -7,10 +7,10 @@ install:
 	uv sync --locked
 
 run:
-	$(RUN) python main.py $(CONFIG)
+	$(RUN) python pac-man.py $(CONFIG)
 
 debug:
-	$(RUN) python -m pdb main.py $(CONFIG)
+	$(RUN) python -m pdb pac-man.py $(CONFIG)
 
 clean:
 	find . -path ./.venv -prune -o -type d -name __pycache__ -prune -exec rm -rf {} +

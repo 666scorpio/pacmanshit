@@ -8,7 +8,7 @@ import pygame
 def main() -> int:
     """Report startup failures and always release SDL resources."""
     if len(sys.argv) != 2:
-        print("Usage: python3 main.py config.json", file=sys.stderr)
+        print("Usage: python3 pac-man.py config.json", file=sys.stderr)
         return 1
     try:
         from pacman.models.config_parser import ConfigParser
