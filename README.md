@@ -169,5 +169,4 @@ timeline, technical decisions, acceptance checks and remaining manual tests.
 - [PyInstaller documentation](https://pyinstaller.org/en/stable/)
 - [Project artwork, fonts and assigned maze package](pacman/res/)
 
-AI assistance supported code review, UI development, configuration parsing,
-score persistence, maze integration, packaging, testing and documentation.
+AI assistance supported code review, and helping writing this README.
